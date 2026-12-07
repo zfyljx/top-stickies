@@ -3,39 +3,28 @@ import AppKit
 // MARK: - Dates
 
 enum AppDate {
-    private static let timeFormatter: DateFormatter = {
+    private static func formatter(_ format: String) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "HH:mm"
+        f.locale = AppLanguageManager.locale
+        f.dateFormat = format
         return f
-    }()
-
-    private static let monthDayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "M月d日"
-        return f
-    }()
-
-    private static let yearFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "yyyy年M月d日"
-        return f
-    }()
+    }
 
     static func noteTimestamp(_ date: Date) -> String {
+        let english = AppLanguageManager.isEnglish
+        let time = formatter(english ? "h:mm a" : "HH:mm").string(from: date)
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            return "今天 \(timeFormatter.string(from: date))"
+            return "\(L("今天", "Today")) \(time)"
         }
         if calendar.isDateInYesterday(date) {
-            return "昨天 \(timeFormatter.string(from: date))"
+            return "\(L("昨天", "Yesterday")) \(time)"
         }
         if calendar.component(.year, from: date) == calendar.component(.year, from: Date()) {
-            return "\(monthDayFormatter.string(from: date)) \(timeFormatter.string(from: date))"
+            let day = formatter(english ? "MMM d" : "M月d日").string(from: date)
+            return "\(day) \(time)"
         }
-        return yearFormatter.string(from: date)
+        return formatter(english ? "MMM d, yyyy" : "yyyy年M月d日").string(from: date)
     }
 
     static func menuTimestamp(_ date: Date) -> String {

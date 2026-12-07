@@ -7,13 +7,13 @@ import AppKit
 final class TodoEditorView: NSView, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
     private let tableView = NSTableView()
     private let scrollView = NSScrollView()
-    private let addButton = NSButton(title: "＋ 添加待办", target: nil, action: nil)
-    private let emptyLabel = NSTextField(labelWithString: "还没有待办")
+    private let addButton = NSButton(title: L("＋ 添加待办", "＋ Add To-do"), target: nil, action: nil)
+    private let emptyLabel = NSTextField(labelWithString: L("还没有待办", "No to-dos yet"))
 
     private let summaryBar = NSView()
     private let progressBar = TodoProgressBar()
     private let progressLabel = NSTextField(labelWithString: "0/0")
-    private let clearCompletedButton = NSButton(title: "清除已完成", target: nil, action: nil)
+    private let clearCompletedButton = NSButton(title: L("清除已完成", "Clear Completed"), target: nil, action: nil)
     private var summaryHeight: NSLayoutConstraint!
 
     private let rowIdentifier = NSUserInterfaceItemIdentifier("TodoRow")
@@ -91,7 +91,7 @@ final class TodoEditorView: NSView, NSTableViewDataSource, NSTableViewDelegate, 
         progressBar.translatesAutoresizingMaskIntoConstraints = false
         progressBar.tint = textColor
         progressBar.setAccessibilityRole(.progressIndicator)
-        progressBar.setAccessibilityLabel("待办完成进度")
+        progressBar.setAccessibilityLabel(L("待办完成进度", "To-do completion progress"))
 
         progressLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 10.5, weight: .medium)
         progressLabel.textColor = .secondaryLabelColor
@@ -102,7 +102,7 @@ final class TodoEditorView: NSView, NSTableViewDataSource, NSTableViewDelegate, 
         clearCompletedButton.isBordered = false
         clearCompletedButton.font = NSFont.systemFont(ofSize: 10.5)
         clearCompletedButton.contentTintColor = .secondaryLabelColor
-        clearCompletedButton.toolTip = "移除所有已勾选的待办"
+        clearCompletedButton.toolTip = L("移除所有已勾选的待办", "Remove all checked to-dos")
         clearCompletedButton.translatesAutoresizingMaskIntoConstraints = false
         clearCompletedButton.setContentHuggingPriority(.required, for: .horizontal)
         clearCompletedButton.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -152,11 +152,11 @@ final class TodoEditorView: NSView, NSTableViewDataSource, NSTableViewDelegate, 
 
     private func setUpContextMenu() {
         contextMenu.delegate = self
-        let up = NSMenuItem(title: "上移", action: #selector(moveContextRowUp), keyEquivalent: "")
+        let up = NSMenuItem(title: L("上移", "Move Up"), action: #selector(moveContextRowUp), keyEquivalent: "")
         up.target = self
-        let down = NSMenuItem(title: "下移", action: #selector(moveContextRowDown), keyEquivalent: "")
+        let down = NSMenuItem(title: L("下移", "Move Down"), action: #selector(moveContextRowDown), keyEquivalent: "")
         down.target = self
-        let delete = NSMenuItem(title: "删除待办", action: #selector(deleteContextRow), keyEquivalent: "")
+        let delete = NSMenuItem(title: L("删除待办", "Delete To-do"), action: #selector(deleteContextRow), keyEquivalent: "")
         delete.target = self
         contextMenu.addItem(up)
         contextMenu.addItem(down)
@@ -206,6 +206,19 @@ final class TodoEditorView: NSView, NSTableViewDataSource, NSTableViewDelegate, 
         updateSummary()
     }
 
+    func refreshLocalization() {
+        addButton.title = L("＋ 添加待办", "＋ Add To-do")
+        emptyLabel.stringValue = L("还没有待办", "No to-dos yet")
+        clearCompletedButton.title = L("清除已完成", "Clear Completed")
+        clearCompletedButton.toolTip = L("移除所有已勾选的待办", "Remove all checked to-dos")
+        progressBar.setAccessibilityLabel(L("待办完成进度", "To-do completion progress"))
+        moveUpItem?.title = L("上移", "Move Up")
+        moveDownItem?.title = L("下移", "Move Down")
+        deleteRowItem?.title = L("删除待办", "Delete To-do")
+        updateSummary()
+        tableView.reloadData()
+    }
+
     func focusFirstItem() {
         guard !isLocked else { return }
         if items.isEmpty {
@@ -240,7 +253,7 @@ final class TodoEditorView: NSView, NSTableViewDataSource, NSTableViewDelegate, 
 
         progressBar.progress = total == 0 ? 0 : CGFloat(done) / CGFloat(total)
         progressLabel.stringValue = "\(done)/\(total)"
-        progressLabel.toolTip = "已完成 \(done) 项，共 \(total) 项"
+        progressLabel.toolTip = L("已完成 \(done) 项，共 \(total) 项", "\(done) of \(total) completed")
         progressBar.setAccessibilityValue("\(done)/\(total)")
 
         clearCompletedButton.isHidden = done == 0
@@ -458,13 +471,13 @@ final class TodoRowView: NSTableCellView, NSTextFieldDelegate {
         checkbox.target = self
         checkbox.action = #selector(toggleTapped)
         checkbox.translatesAutoresizingMaskIntoConstraints = false
-        checkbox.setAccessibilityLabel("完成")
+        checkbox.setAccessibilityLabel(L("完成", "Done"))
 
         todoField.isBordered = false
         todoField.drawsBackground = false
         todoField.focusRingType = .none
         todoField.font = NSFont.systemFont(ofSize: 13)
-        todoField.placeholderString = "待办内容"
+        todoField.placeholderString = L("待办内容", "To-do")
         todoField.lineBreakMode = .byTruncatingTail
         todoField.usesSingleLineMode = true
         todoField.delegate = self
@@ -472,21 +485,21 @@ final class TodoRowView: NSTableCellView, NSTextFieldDelegate {
         todoField.action = #selector(textAction)
         todoField.translatesAutoresizingMaskIntoConstraints = false
 
-        deleteButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "删除待办")
+        deleteButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L("删除待办", "Delete to-do"))
         deleteButton.isBordered = false
         deleteButton.imageScaling = .scaleProportionallyDown
         deleteButton.contentTintColor = .tertiaryLabelColor
-        deleteButton.toolTip = "删除待办"
+        deleteButton.toolTip = L("删除待办", "Delete to-do")
         deleteButton.target = self
         deleteButton.action = #selector(deleteTapped)
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
 
         let handleConfig = NSImage.SymbolConfiguration(pointSize: 8, weight: .semibold)
-        dragHandle.image = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: "拖动排序")?
+        dragHandle.image = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: L("拖动排序", "Drag to reorder"))?
             .withSymbolConfiguration(handleConfig)
         dragHandle.imageScaling = .scaleProportionallyDown
         dragHandle.contentTintColor = .tertiaryLabelColor
-        dragHandle.toolTip = "拖动排序"
+        dragHandle.toolTip = L("拖动排序", "Drag to reorder")
         dragHandle.translatesAutoresizingMaskIntoConstraints = false
 
         addSubview(dragHandle)
@@ -519,6 +532,10 @@ final class TodoRowView: NSTableCellView, NSTextFieldDelegate {
 
     func configure(item: TodoItem, textColor: NSColor, doneColor: NSColor, isLocked: Bool) {
         itemID = item.id
+        checkbox.setAccessibilityLabel(L("完成", "Done"))
+        todoField.placeholderString = L("待办内容", "To-do")
+        deleteButton.toolTip = L("删除待办", "Delete to-do")
+        dragHandle.toolTip = L("拖动排序", "Drag to reorder")
         checkbox.state = item.isDone ? .on : .off
         checkbox.isEnabled = !isLocked
         todoField.isEditable = !isLocked

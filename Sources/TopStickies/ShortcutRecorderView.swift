@@ -35,8 +35,8 @@ final class ShortcutRecorderView: NSView {
     private func setup() {
         translatesAutoresizingMaskIntoConstraints = false
         setAccessibilityRole(.button)
-        setAccessibilityLabel("录制全局快捷键")
-        toolTip = "点击后按下新的组合键"
+        setAccessibilityLabel(L("录制全局快捷键", "Record global shortcut"))
+        toolTip = L("点击后按下新的组合键", "Click, then press a new shortcut")
 
         label.isEditable = false
         label.isSelectable = false
@@ -101,9 +101,9 @@ final class ShortcutRecorderView: NSView {
     private func startRecording() {
         guard !isRecording else { return }
         isRecording = true
-        label.stringValue = "请按快捷键…"
+        label.stringValue = L("请按快捷键…", "Press shortcut…")
         label.textColor = .controlAccentColor
-        toolTip = "按下包含 ⌃ / ⌥ / ⌘ 的组合键；Esc 取消"
+        toolTip = L("按下包含 ⌃ / ⌥ / ⌘ 的组合键；Esc 取消", "Press a combination with ⌃, ⌥, or ⌘. Esc cancels.")
         needsDisplay = true
 
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
@@ -112,7 +112,7 @@ final class ShortcutRecorderView: NSView {
             if event.type == .flagsChanged {
                 let modifiers = HotKey.carbonModifiers(from: event.modifierFlags)
                 self.label.stringValue = modifiers == 0
-                    ? "请按快捷键…"
+                    ? L("请按快捷键…", "Press shortcut…")
                     : HotKey.displayModifiers(modifiers) + "…"
                 return nil
             }
@@ -178,7 +178,7 @@ final class ShortcutRecorderView: NSView {
             NotificationCenter.default.removeObserver(resignObserver)
             self.resignObserver = nil
         }
-        toolTip = "点击后按下新的组合键"
+        toolTip = L("点击后按下新的组合键", "Click, then press a new shortcut")
         needsDisplay = true
         updateLabel()
     }

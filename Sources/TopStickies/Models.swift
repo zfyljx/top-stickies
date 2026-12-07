@@ -27,13 +27,13 @@ enum NoteColor: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .yellow: return "鹅黄"
-        case .orange: return "杏橙"
-        case .pink: return "樱粉"
-        case .purple: return "丁香"
-        case .blue: return "雾蓝"
-        case .green: return "薄荷"
-        case .graphite: return "石墨"
+        case .yellow: return L("鹅黄", "Butter")
+        case .orange: return L("杏橙", "Apricot")
+        case .pink: return L("樱粉", "Blossom")
+        case .purple: return L("丁香", "Lilac")
+        case .blue: return L("雾蓝", "Mist Blue")
+        case .green: return L("薄荷", "Mint")
+        case .graphite: return L("石墨", "Graphite")
         }
     }
 
@@ -80,17 +80,17 @@ enum FloatMode: String, Codable, CaseIterable {
 
     var title: String {
         switch self {
-        case .normal: return "普通窗口"
-        case .onTop: return "置顶"
-        case .fullscreen: return "浮于全屏"
+        case .normal: return L("普通窗口", "Normal")
+        case .onTop: return L("置顶", "Always on Top")
+        case .fullscreen: return L("浮于全屏", "Above Full Screen")
         }
     }
 
     var detail: String {
         switch self {
-        case .normal: return "像普通窗口一样，只留在当前桌面"
-        case .onTop: return "浮在当前桌面的其他窗口之上"
-        case .fullscreen: return "在所有桌面、全屏应用之上悬浮"
+        case .normal: return L("像普通窗口一样，只留在当前桌面", "Stays on the current desktop like a normal window.")
+        case .onTop: return L("浮在当前桌面的其他窗口之上", "Floats above other windows on the current desktop.")
+        case .fullscreen: return L("在所有桌面、全屏应用之上悬浮", "Appears on all desktops and above full-screen apps.")
         }
     }
 
@@ -122,9 +122,9 @@ enum NoteKind: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .text: return "便签"
-        case .todo: return "待办"
-        case .drawing: return "画板"
+        case .text: return L("便签", "Note")
+        case .todo: return L("待办", "To-do")
+        case .drawing: return L("画板", "Drawing")
         }
     }
 
@@ -156,13 +156,13 @@ enum DrawingInkColor: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .theme: return "跟随便签"
-        case .graphite: return "石墨黑"
-        case .coral: return "珊瑚红"
-        case .marigold: return "金盏黄"
-        case .leaf: return "叶绿"
-        case .ocean: return "海蓝"
-        case .violet: return "紫罗兰"
+        case .theme: return L("跟随便签", "Match Note")
+        case .graphite: return L("石墨黑", "Graphite")
+        case .coral: return L("珊瑚红", "Coral")
+        case .marigold: return L("金盏黄", "Marigold")
+        case .leaf: return L("叶绿", "Leaf")
+        case .ocean: return L("海蓝", "Ocean")
+        case .violet: return L("紫罗兰", "Violet")
         }
     }
 
@@ -282,7 +282,7 @@ struct Note: Codable, Identifiable {
             parts.append(todoText)
         }
         if !strokes.isEmpty || kind == .drawing {
-            parts.append("画板")
+            parts.append(L("画板", "Drawing"))
         }
         return parts.joined(separator: "\n")
     }
@@ -319,13 +319,13 @@ struct Note: Codable, Identifiable {
         }
 
         if !strokes.isEmpty {
-            return "画板"
+            return L("画板", "Drawing")
         }
 
         switch kind {
-        case .text: return "空便签"
-        case .todo: return "待办"
-        case .drawing: return "画板"
+        case .text: return L("空便签", "Untitled")
+        case .todo: return L("待办", "To-do")
+        case .drawing: return L("画板", "Drawing")
         }
     }
 
@@ -394,12 +394,12 @@ enum AppFontChoice: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .system: return "系统字体"
-        case .noteworthy: return "手写体 Noteworthy"
-        case .markerFelt: return "马克笔 Marker Felt"
-        case .pingfang: return "苹方 PingFang SC"
-        case .yuanti: return "圆体 Yuanti SC"
-        case .menlo: return "等宽 Menlo"
+        case .system: return L("系统字体", "System Font")
+        case .noteworthy: return L("手写体 Noteworthy", "Noteworthy")
+        case .markerFelt: return L("马克笔 Marker Felt", "Marker Felt")
+        case .pingfang: return L("苹方 PingFang SC", "PingFang SC")
+        case .yuanti: return L("圆体 Yuanti SC", "Yuanti SC")
+        case .menlo: return L("等宽 Menlo", "Menlo")
         }
     }
 

@@ -174,17 +174,65 @@ enum SnapshotTool {
         writeImage(of: view, path: path)
     }
 
+    static func runNoteSwitch(path: String) {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        AppLanguageManager.current = .chinese
+        var note = Note.makeNew(
+            frame: CGRect(x: 0, y: 0, width: 320, height: 340),
+            color: .pink,
+            floatMode: .fullscreen,
+            opacity: 1,
+            kind: .todo
+        )
+        note.todos = [
+            TodoItem(id: UUID(), text: "整理设计稿", isDone: false),
+            TodoItem(id: UUID(), text: "买咖啡豆", isDone: true)
+        ]
+        note.modifiedAt = Date()
+        let controller = NoteWindowController(note: note)
+        _ = controller.window
+        AppLanguageManager.current = .english
+        controller.languageDidChange()
+        guard let view = controller.window?.contentView else { return }
+        view.frame = NSRect(x: 0, y: 0, width: 320, height: 340)
+        view.wantsLayer = true
+        view.layer?.backgroundColor = note.color.background.cgColor
+        view.layoutSubtreeIfNeeded()
+        view.displayIfNeeded()
+        writeImage(of: view, path: path)
+        controller.window?.close()
+    }
+
+    static func runSettingsSwitch(path: String) {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        AppLanguageManager.current = .chinese
+        let controller = SettingsWindowController()
+        _ = controller.window
+        controller.languageDidChange()
+        AppLanguageManager.current = .english
+        controller.languageDidChange()
+        guard let view = controller.window?.contentView else { return }
+        view.frame = NSRect(x: 0, y: 0, width: 460, height: 680)
+        view.wantsLayer = true
+        view.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        view.layoutSubtreeIfNeeded()
+        view.displayIfNeeded()
+        writeImage(of: view, path: path)
+    }
+
     static func runSettings(path: String) {
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
         let controller = SettingsViewController()
         let view = controller.view
-        view.frame = NSRect(x: 0, y: 0, width: 460, height: 640)
+        view.frame = NSRect(x: 0, y: 0, width: 460, height: 680)
         view.wantsLayer = true
         view.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
 
         let window = NSWindow(
-            contentRect: NSRect(x: -3000, y: 0, width: 460, height: 640),
+            contentRect: NSRect(x: -3000, y: 0, width: 460, height: 680),
             styleMask: [.borderless],
             backing: .buffered,
             defer: false
@@ -261,10 +309,8 @@ enum SnapshotTool {
             return
         }
 
-        var note = WelcomeNote.make()
-        note.frame = CGRect(x: 0, y: 0, width: 320, height: 376)
-
-        let size = NSSize(width: 320, height: 376)
+        let note = WelcomeNote.make()
+        let size = note.frame.size
         renderNote(note: note, size: size, path: path)
     }
 

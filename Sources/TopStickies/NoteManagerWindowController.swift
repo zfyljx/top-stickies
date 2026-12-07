@@ -10,7 +10,7 @@ final class NoteManagerWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "搜索便签"
+        window.title = L("搜索便签", "Search Notes")
         window.isReleasedWhenClosed = false
         window.level = .modalPanel
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
@@ -22,6 +22,11 @@ final class NoteManagerWindowController: NSWindowController {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    func languageDidChange() {
+        window?.title = L("搜索便签", "Search Notes")
+        manager.languageDidChange()
     }
 
     func showAndFocus() {
@@ -38,14 +43,16 @@ final class NoteManagerViewController: NSViewController, NSTableViewDataSource, 
     private let scrollView = NSScrollView()
     private let emptyLabel = NSTextField(labelWithString: "")
     private let countLabel = NSTextField(labelWithString: "")
-    private let openButton = NSButton(title: "打开", target: nil, action: nil)
+    private let openButton = NSButton(title: L("打开", "Open"), target: nil, action: nil)
+    private let newButton = NSButton(title: L("新建便签", "New Note"), target: nil, action: nil)
+    private let closeButton = NSButton(title: L("关闭", "Close"), target: nil, action: nil)
     private var notes: [Note] = []
     private var storeObserver: NSObjectProtocol?
 
     override func loadView() {
         let root = NSView(frame: NSRect(x: 0, y: 0, width: 580, height: 500))
 
-        searchField.placeholderString = "搜索便签内容…"
+        searchField.placeholderString = L("搜索便签内容…", "Search notes…")
         searchField.font = NSFont.systemFont(ofSize: 13)
         searchField.delegate = self
         searchField.sendsWholeSearchString = false
@@ -83,7 +90,7 @@ final class NoteManagerViewController: NSViewController, NSTableViewDataSource, 
         scrollView.layer?.borderWidth = 1
         scrollView.layer?.borderColor = NSColor.separatorColor.withAlphaComponent(0.55).cgColor
 
-        emptyLabel.stringValue = "还没有便签"
+        emptyLabel.stringValue = L("还没有便签", "No notes yet")
         emptyLabel.font = NSFont.systemFont(ofSize: 12)
         emptyLabel.textColor = .tertiaryLabelColor
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -93,7 +100,8 @@ final class NoteManagerViewController: NSViewController, NSTableViewDataSource, 
         countLabel.textColor = .secondaryLabelColor
         countLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        let newButton = NSButton(title: "新建便签", target: self, action: #selector(newNote))
+        newButton.target = self
+        newButton.action = #selector(newNote)
         newButton.bezelStyle = .rounded
         newButton.controlSize = .small
         newButton.translatesAutoresizingMaskIntoConstraints = false
@@ -105,7 +113,8 @@ final class NoteManagerViewController: NSViewController, NSTableViewDataSource, 
         openButton.keyEquivalent = "\r"
         openButton.translatesAutoresizingMaskIntoConstraints = false
 
-        let closeButton = NSButton(title: "关闭", target: self, action: #selector(closeWindowAction))
+        closeButton.target = self
+        closeButton.action = #selector(closeWindowAction)
         closeButton.bezelStyle = .rounded
         closeButton.controlSize = .small
         closeButton.translatesAutoresizingMaskIntoConstraints = false
@@ -162,6 +171,14 @@ final class NoteManagerViewController: NSViewController, NSTableViewDataSource, 
         focusSearch()
     }
 
+    func languageDidChange() {
+        searchField.placeholderString = L("搜索便签内容…", "Search notes…")
+        openButton.title = L("打开", "Open")
+        newButton.title = L("新建便签", "New Note")
+        closeButton.title = L("关闭", "Close")
+        reload()
+    }
+
     func focusSearch() {
         searchField.becomeFirstResponder()
         searchField.currentEditor()?.selectAll(nil)
@@ -197,9 +214,9 @@ final class NoteManagerViewController: NSViewController, NSTableViewDataSource, 
             tableView.deselectAll(nil)
         }
 
-        countLabel.stringValue = notes.isEmpty ? "0 张便签" : "\(notes.count) 张便签"
+        countLabel.stringValue = L(notes.isEmpty ? "0 张便签" : "\(notes.count) 张便签", notes.isEmpty ? "0 notes" : "\(notes.count) note\(notes.count == 1 ? "" : "s")")
         openButton.isEnabled = !notes.isEmpty
-        emptyLabel.stringValue = query.isEmpty ? "还没有便签" : "没有匹配的便签"
+        emptyLabel.stringValue = query.isEmpty ? L("还没有便签", "No notes yet") : L("没有匹配的便签", "No matching notes")
         emptyLabel.isHidden = !notes.isEmpty
     }
 
@@ -322,7 +339,7 @@ final class NoteManagerRowView: NSTableCellView {
         lockView.translatesAutoresizingMaskIntoConstraints = false
         lockView.imageScaling = .scaleProportionallyDown
         lockView.contentTintColor = .tertiaryLabelColor
-        lockView.image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: "已锁定")
+        lockView.image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: L("已锁定", "Locked"))
 
         addSubview(colorDot)
         addSubview(titleLabel)
@@ -343,7 +360,7 @@ final class NoteManagerRowView: NSTableCellView {
 
             dateLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             dateLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            dateLabel.widthAnchor.constraint(equalToConstant: 80),
+            dateLabel.widthAnchor.constraint(equalToConstant: 105),
 
             titleLabel.leadingAnchor.constraint(equalTo: colorDot.trailingAnchor, constant: 10),
             titleLabel.topAnchor.constraint(equalTo: topAnchor, constant: 9),
@@ -364,9 +381,10 @@ final class NoteManagerRowView: NSTableCellView {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
         let body = lines.dropFirst().joined(separator: " · ")
-        snippetLabel.stringValue = body.isEmpty ? "空便签" : String(body.prefix(140))
+        snippetLabel.stringValue = body.isEmpty ? L("空便签", "Untitled") : String(body.prefix(140))
 
         dateLabel.stringValue = AppDate.menuTimestamp(note.modifiedAt)
         lockView.isHidden = !note.locked
+        lockView.image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: L("已锁定", "Locked"))
     }
 }

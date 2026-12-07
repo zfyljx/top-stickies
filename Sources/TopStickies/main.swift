@@ -17,6 +17,14 @@ if let index = arguments.firstIndex(of: "--snapshot-settings"), index + 1 < argu
     SnapshotTool.runSettings(path: arguments[index + 1])
     exit(0)
 }
+if let index = arguments.firstIndex(of: "--snapshot-settings-switch"), index + 1 < arguments.count {
+    SnapshotTool.runSettingsSwitch(path: arguments[index + 1])
+    exit(0)
+}
+if let index = arguments.firstIndex(of: "--snapshot-note-switch"), index + 1 < arguments.count {
+    SnapshotTool.runNoteSwitch(path: arguments[index + 1])
+    exit(0)
+}
 if let index = arguments.firstIndex(of: "--snapshot-manager"), index + 1 < arguments.count {
     SnapshotTool.runManager(path: arguments[index + 1])
     exit(0)

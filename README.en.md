@@ -15,6 +15,7 @@ A native macOS sticky-note app that can float above other apps' full-screen Spac
 - Per-note window level: normal, on top, or **above full-screen Spaces**
 - Non-activating panels: click a note and type without switching apps
 - Seven sticky-note colors, opacity control, locking, search, and recent-closed notes
+- English and Chinese UI: switch in **Settings → General → Language**, applied immediately
 - Fully local: no account, no telemetry, no network requests
 - Menu-bar app with customizable global shortcuts
 

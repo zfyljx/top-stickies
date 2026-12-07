@@ -16,11 +16,16 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                 ?? NSImage(systemSymbolName: "note", accessibilityDescription: "TopStickies")
             button.image = image?.withSymbolConfiguration(configuration)
             button.image?.isTemplate = true
-            button.toolTip = "TopStickies 便签"
+            button.toolTip = L("TopStickies 便签", "TopStickies notes")
         }
 
         menu.delegate = self
         statusItem.menu = menu
+    }
+
+    func refreshLocalization() {
+        statusItem.button?.toolTip = L("TopStickies 便签", "TopStickies notes")
+        rebuildMenu()
     }
 
     // MARK: - Menu
@@ -33,34 +38,34 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         guard let app = appDelegate else { return }
 
-        let newItem = NSMenuItem(title: "新建便签", action: #selector(newNote), keyEquivalent: "")
+        let newItem = NSMenuItem(title: L("新建便签", "New Note"), action: #selector(newNote), keyEquivalent: "")
         newItem.target = self
         menu.addItem(newItem)
 
-        let newTodoItem = NSMenuItem(title: "新建待办", action: #selector(newTodoNote), keyEquivalent: "")
+        let newTodoItem = NSMenuItem(title: L("新建待办", "New To-do"), action: #selector(newTodoNote), keyEquivalent: "")
         newTodoItem.target = self
-        newTodoItem.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: "待办")
+        newTodoItem.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: NoteKind.todo.displayName)
         menu.addItem(newTodoItem)
 
-        let newDrawingItem = NSMenuItem(title: "新建画板", action: #selector(newDrawingNote), keyEquivalent: "")
+        let newDrawingItem = NSMenuItem(title: L("新建画板", "New Drawing"), action: #selector(newDrawingNote), keyEquivalent: "")
         newDrawingItem.target = self
-        newDrawingItem.image = NSImage(systemSymbolName: "scribble", accessibilityDescription: "画板")
+        newDrawingItem.image = NSImage(systemSymbolName: "scribble", accessibilityDescription: NoteKind.drawing.displayName)
         menu.addItem(newDrawingItem)
 
         let toggleItem = NSMenuItem(
-            title: app.allNotesHidden ? "显示全部便签" : "隐藏全部便签",
+            title: app.allNotesHidden ? L("显示全部便签", "Show All Notes") : L("隐藏全部便签", "Hide All Notes"),
             action: #selector(toggleAllNotes),
             keyEquivalent: ""
         )
         toggleItem.target = self
         menu.addItem(toggleItem)
 
-        let searchItem = NSMenuItem(title: "搜索便签…", action: #selector(openNoteManager), keyEquivalent: "")
+        let searchItem = NSMenuItem(title: L("搜索便签…", "Search Notes…"), action: #selector(openNoteManager), keyEquivalent: "")
         searchItem.target = self
         menu.addItem(searchItem)
 
         let shortcutHint = NSMenuItem(
-            title: "全局快捷键：\(Preferences.newNoteHotKey.displayString) 新建 · \(Preferences.toggleAllHotKey.displayString) 显示/隐藏 · \(Preferences.searchHotKey.displayString) 搜索",
+            title: L("全局快捷键：", "Global shortcuts: ") + "\(Preferences.newNoteHotKey.displayString) " + L("新建", "new") + " · \(Preferences.toggleAllHotKey.displayString) " + L("显示/隐藏", "show/hide") + " · \(Preferences.searchHotKey.displayString) " + L("搜索", "search"),
             action: nil,
             keyEquivalent: ""
         )
@@ -77,11 +82,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         if app.store.notes.isEmpty {
-            let empty = NSMenuItem(title: "暂无打开的便签", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: L("暂无打开的便签", "No open notes"), action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         } else {
-            let header = NSMenuItem(title: "打开的便签", action: nil, keyEquivalent: "")
+            let header = NSMenuItem(title: L("打开的便签", "Open Notes"), action: nil, keyEquivalent: "")
             header.isEnabled = false
             menu.addItem(header)
 
@@ -98,7 +103,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let modesItem = NSMenuItem(title: "所有便签层级", action: nil, keyEquivalent: "")
+        let modesItem = NSMenuItem(title: L("所有便签层级", "All Note Levels"), action: nil, keyEquivalent: "")
         let modesMenu = NSMenu()
         let commonMode = app.commonFloatMode()
         for mode in FloatMode.allCases {
@@ -114,10 +119,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(modesItem)
 
         let closed = app.store.closedNotes
-        let closedItem = NSMenuItem(title: "最近关闭", action: nil, keyEquivalent: "")
+        let closedItem = NSMenuItem(title: L("最近关闭", "Recently Closed"), action: nil, keyEquivalent: "")
         let closedMenu = NSMenu()
         if closed.isEmpty {
-            let empty = NSMenuItem(title: "没有已关闭的便签", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: L("没有已关闭的便签", "No closed notes"), action: nil, keyEquivalent: "")
             empty.isEnabled = false
             closedMenu.addItem(empty)
         } else {
@@ -127,12 +132,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                 item.representedObject = note.id.uuidString
                 item.image = AppImages.colorDot(note.color.background)
                 if let closedAt = note.closedAt {
-                    item.toolTip = "关闭于 \(AppDate.menuTimestamp(closedAt))"
+                    item.toolTip = L("关闭于", "Closed") + " \(AppDate.menuTimestamp(closedAt))"
                 }
                 closedMenu.addItem(item)
             }
             closedMenu.addItem(.separator())
-            let clear = NSMenuItem(title: "清空关闭记录", action: #selector(clearClosedHistory), keyEquivalent: "")
+            let clear = NSMenuItem(title: L("清空关闭记录", "Clear Closed History"), action: #selector(clearClosedHistory), keyEquivalent: "")
             clear.target = self
             closedMenu.addItem(clear)
         }
@@ -141,22 +146,22 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let importItem = NSMenuItem(title: "从文件导入…", action: #selector(importNote), keyEquivalent: "")
+        let importItem = NSMenuItem(title: L("从文件导入…", "Import from File…"), action: #selector(importNote), keyEquivalent: "")
         importItem.target = self
         menu.addItem(importItem)
 
-        let settingsItem = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: L("设置…", "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.keyEquivalentModifierMask = [.command]
         settingsItem.target = self
         menu.addItem(settingsItem)
 
-        let aboutItem = NSMenuItem(title: "关于 TopStickies", action: #selector(showAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: L("关于 TopStickies", "About TopStickies"), action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "退出 TopStickies", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L("退出 TopStickies", "Quit TopStickies"), action: #selector(quit), keyEquivalent: "q")
         quitItem.keyEquivalentModifierMask = [.command]
         quitItem.target = self
         menu.addItem(quitItem)

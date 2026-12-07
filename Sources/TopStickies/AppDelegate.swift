@@ -20,9 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let bundleID = Bundle.main.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).count > 1 {
             let alert = NSAlert()
-            alert.messageText = "TopStickies 已在运行"
-            alert.informativeText = "请点击菜单栏上的便签图标使用已运行的 TopStickies。"
-            alert.addButton(withTitle: "好")
+            alert.messageText = L("TopStickies 已在运行", "TopStickies is already running")
+            alert.informativeText = L("请点击菜单栏上的便签图标使用已运行的 TopStickies。", "Click the sticky-note icon in the menu bar to use the running copy.")
+            alert.addButton(withTitle: L("好", "OK"))
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
             NSApp.terminate(nil)
@@ -31,6 +31,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         Preferences.registerDefaults()
         NSApp.mainMenu = MainMenuBuilder.make(appDelegate: self)
+
+        NotificationCenter.default.addObserver(
+            forName: AppLanguageManager.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            DispatchQueue.main.async {
+                self?.applyLanguageChange()
+            }
+        }
 
         statusController = StatusItemController(appDelegate: self)
         applyHotKeys()
@@ -277,10 +287,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "删除这条便签？"
-        alert.informativeText = "内容将被永久删除，此操作无法撤销。"
-        alert.addButton(withTitle: "删除")
-        alert.addButton(withTitle: "取消")
+        alert.messageText = L("删除这条便签？", "Delete this note?")
+        alert.informativeText = L("内容将被永久删除，此操作无法撤销。", "The content will be permanently deleted. This cannot be undone.")
+        alert.addButton(withTitle: L("删除", "Delete"))
+        alert.addButton(withTitle: L("取消", "Cancel"))
 
         NSApp.activate(ignoringOtherApps: true)
         let response = alert.runModal()
@@ -314,21 +324,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.messageText = "TopStickies"
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
         alert.informativeText = """
-        版本 \(version)
+        \(L("版本 \(version)", "Version \(version)"))
 
-        一款可以悬浮在其他 App 全屏模式之上的桌面便签。
+        \(L("一款可以悬浮在其他 App 全屏模式之上的桌面便签。", "A desktop sticky-note app that can float above other apps’ full-screen spaces."))
 
-        \(Preferences.newNoteHotKey.displayString)  新建便签
-        \(Preferences.toggleAllHotKey.displayString)  显示 / 隐藏全部便签
-        \(Preferences.searchHotKey.displayString)  搜索便签
+        \(Preferences.newNoteHotKey.displayString)  \(L("新建便签", "New note"))
+        \(Preferences.toggleAllHotKey.displayString)  \(L("显示 / 隐藏全部便签", "Show / hide all notes"))
+        \(Preferences.searchHotKey.displayString)  \(L("搜索便签", "Search notes"))
 
-        点击便签顶部 📌 可切换「浮于全屏」。
+        \(L("点击便签顶部 📌 可切换「浮于全屏」。", "Click the 📌 at the top of a note to switch to “Above Full Screen”."))
 
-        今天吃到了好好吃的老友粉～
+        \(L("今天吃到了好好吃的老友粉～", "I had some delicious Laoyou rice noodles today~"))
         """
-        alert.addButton(withTitle: "好")
+        alert.addButton(withTitle: L("好", "OK"))
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
+    }
+
+    private func applyLanguageChange() {
+        NSApp.mainMenu = MainMenuBuilder.make(appDelegate: self)
+        statusController?.refreshLocalization()
+        settingsController?.languageDidChange()
+        noteManagerController?.languageDidChange()
+        for controller in controllers.values {
+            controller.languageDidChange()
+        }
     }
 
     @objc func quit(_ sender: Any?) {
@@ -339,7 +359,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func importNote(_ sender: Any?) {
         let panel = NSOpenPanel()
-        panel.title = "导入便签"
+        panel.title = L("导入便签", "Import Note")
         panel.allowedContentTypes = [.rtf, .plainText, .text]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -370,9 +390,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.showNote(focus: true, activate: true, animated: true)
         } catch {
             let alert = NSAlert()
-            alert.messageText = "无法导入这个文件"
+            alert.messageText = L("无法导入这个文件", "Couldn’t Import This File")
             alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle: "好")
+            alert.addButton(withTitle: L("好", "OK"))
             alert.runModal()
         }
     }
@@ -383,14 +403,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller.captureContentNow()
 
         let note = store.note(withID: id) ?? controller.note
-        let rawName = note.displayTitle.replacingOccurrences(of: "空便签", with: "便签")
+        let rawName = note.displayTitle.replacingOccurrences(of: L("空便签", "Untitled"), with: L("便签", "Note"))
         let safeName = rawName
             .components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>"))
             .joined(separator: "-")
             .prefix(40)
 
         let panel = NSSavePanel()
-        panel.title = "导出便签"
+        panel.title = L("导出便签", "Export Note")
         panel.nameFieldStringValue = "\(safeName).rtf"
         panel.allowedContentTypes = [.rtf, .plainText]
         panel.canCreateDirectories = true
@@ -407,9 +427,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = "导出失败"
+            alert.messageText = L("导出失败", "Export Failed")
             alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle: "好")
+            alert.addButton(withTitle: L("好", "OK"))
             alert.runModal()
         }
     }

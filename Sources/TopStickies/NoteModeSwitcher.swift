@@ -51,6 +51,13 @@ final class NoteModeSwitcher: NSView {
         }
     }
 
+    func refreshLocalization() {
+        for (kind, button) in buttons {
+            button.setAccessibilityLabel(L("\(kind.displayName)模式", "\(kind.displayName) mode"))
+            button.setAccessibilityHelp(L("\(kind.displayName)模式", "\(kind.displayName) mode"))
+        }
+    }
+
     private func hoverChanged(_ hovering: Bool, button: ModeButton) {
         tooltipWorkItem?.cancel()
         tooltipWorkItem = nil
@@ -60,7 +67,7 @@ final class NoteModeSwitcher: NSView {
         }
         let work = DispatchWorkItem { [weak self, weak button] in
             guard let self, let button else { return }
-            self.onTooltip?("\(button.kind.displayName)模式", button)
+            self.onTooltip?(L("\(button.kind.displayName)模式", "\(button.kind.displayName) mode"), button)
         }
         tooltipWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
@@ -100,8 +107,8 @@ final class ModeButton: NSButton {
             .withSymbolConfiguration(config)
         image?.isTemplate = true
         contentTintColor = .labelColor
-        setAccessibilityLabel("\(kind.displayName)模式")
-        setAccessibilityHelp("\(kind.displayName)模式")
+        setAccessibilityLabel(L("\(kind.displayName)模式", "\(kind.displayName) mode"))
+        setAccessibilityHelp(L("\(kind.displayName)模式", "\(kind.displayName) mode"))
         translatesAutoresizingMaskIntoConstraints = false
         widthAnchor.constraint(equalToConstant: 18).isActive = true
         heightAnchor.constraint(equalToConstant: 18).isActive = true

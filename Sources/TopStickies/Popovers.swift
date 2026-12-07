@@ -109,7 +109,7 @@ final class ColorPaletteViewController: NSViewController {
     override func loadView() {
         let root = NSView(frame: NSRect(origin: .zero, size: contentSize))
 
-        let title = NSTextField(labelWithString: "便签颜色")
+        let title = NSTextField(labelWithString: L("便签颜色", "Note Color"))
         title.font = NSFont.systemFont(ofSize: 11, weight: .medium)
         title.textColor = .secondaryLabelColor
         title.frame = NSRect(x: 14, y: contentSize.height - 26, width: 180, height: 15)
@@ -202,7 +202,7 @@ final class FormatPopoverViewController: NSViewController {
     override func loadView() {
         let root = NSView(frame: NSRect(origin: .zero, size: contentSize))
 
-        let title = NSTextField(labelWithString: "文字格式")
+        let title = NSTextField(labelWithString: L("文字格式", "Text Format"))
         title.font = NSFont.systemFont(ofSize: 11, weight: .medium)
         title.textColor = .secondaryLabelColor
 
@@ -229,11 +229,11 @@ final class FormatPopoverViewController: NSViewController {
             action: #selector(toggleStrike)
         )
         let strikeConfig = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
-        strikeButton.image = NSImage(systemSymbolName: "strikethrough", accessibilityDescription: "删除线")?
+        strikeButton.image = NSImage(systemSymbolName: "strikethrough", accessibilityDescription: L("删除线", "Strikethrough"))?
             .withSymbolConfiguration(strikeConfig)
         strikeButton.imagePosition = .imageOnly
         strikeButton.imageScaling = .scaleProportionallyDown
-        strikeButton.toolTip = "删除线"
+        strikeButton.toolTip = L("删除线", "Strikethrough")
 
         let styleRow = NSStackView(views: [boldButton, italicButton, underlineButton, strikeButton])
         styleRow.orientation = .horizontal
@@ -252,21 +252,21 @@ final class FormatPopoverViewController: NSViewController {
         sizeValue.translatesAutoresizingMaskIntoConstraints = false
         sizeValue.widthAnchor.constraint(equalToConstant: 22).isActive = true
 
-        let sizeRow = NSStackView(views: [label("字号"), sizeSlider, sizeValue])
+        let sizeRow = NSStackView(views: [label(L("字号", "Size")), sizeSlider, sizeValue])
         sizeRow.orientation = .horizontal
         sizeRow.spacing = 8
         sizeRow.alignment = .centerY
 
-        let colorRow = NSStackView(views: [label("文字颜色"), makeColorRow()])
+        let colorRow = NSStackView(views: [label(L("文字颜色", "Text Color")), makeColorRow()])
         colorRow.orientation = .horizontal
         colorRow.spacing = 8
         colorRow.alignment = .centerY
 
         alignmentControl = NSSegmentedControl(
             images: [
-                NSImage(systemSymbolName: "text.alignleft", accessibilityDescription: "左对齐") ?? NSImage(size: NSSize(width: 12, height: 12)),
-                NSImage(systemSymbolName: "text.aligncenter", accessibilityDescription: "居中") ?? NSImage(size: NSSize(width: 12, height: 12)),
-                NSImage(systemSymbolName: "text.alignright", accessibilityDescription: "右对齐") ?? NSImage(size: NSSize(width: 12, height: 12))
+                NSImage(systemSymbolName: "text.alignleft", accessibilityDescription: L("左对齐", "Align Left")) ?? NSImage(size: NSSize(width: 12, height: 12)),
+                NSImage(systemSymbolName: "text.aligncenter", accessibilityDescription: L("居中", "Center")) ?? NSImage(size: NSSize(width: 12, height: 12)),
+                NSImage(systemSymbolName: "text.alignright", accessibilityDescription: L("右对齐", "Align Right")) ?? NSImage(size: NSSize(width: 12, height: 12))
             ],
             trackingMode: .selectOne,
             target: self,
@@ -275,12 +275,12 @@ final class FormatPopoverViewController: NSViewController {
         alignmentControl.segmentStyle = .rounded
         alignmentControl.selectedSegment = 0
 
-        let alignRow = NSStackView(views: [label("对齐"), alignmentControl])
+        let alignRow = NSStackView(views: [label(L("对齐", "Alignment")), alignmentControl])
         alignRow.orientation = .horizontal
         alignRow.spacing = 8
         alignRow.alignment = .centerY
 
-        let fontButton = NSButton(title: "更多字体…", target: self, action: #selector(openFontPanel))
+        let fontButton = NSButton(title: L("更多字体…", "More Fonts…"), target: self, action: #selector(openFontPanel))
         fontButton.isBordered = false
         fontButton.font = NSFont.systemFont(ofSize: 11)
         fontButton.contentTintColor = .linkColor
@@ -321,7 +321,7 @@ final class FormatPopoverViewController: NSViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         button.widthAnchor.constraint(equalToConstant: 34).isActive = true
         button.heightAnchor.constraint(equalToConstant: 26).isActive = true
-        button.toolTip = title == "B" ? "粗体 ⌘B" : title == "I" ? "斜体 ⌘I" : title == "U" ? "下划线 ⌘U" : "删除线"
+        button.toolTip = title == "B" ? L("粗体 ⌘B", "Bold ⌘B") : title == "I" ? L("斜体 ⌘I", "Italic ⌘I") : title == "U" ? L("下划线 ⌘U", "Underline ⌘U") : L("删除线", "Strikethrough")
 
         var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
         if traits.contains(where: { if case .strikethrough = $0 { return true }; return false }) {
@@ -351,7 +351,7 @@ final class FormatPopoverViewController: NSViewController {
         for (index, color) in colors.enumerated() {
             let button = SwatchButton(color: color, diameter: 15)
             button.tag = index
-            button.toolTip = index == 0 ? "默认文字颜色" : "文字颜色"
+            button.toolTip = index == 0 ? L("默认文字颜色", "Default text color") : L("文字颜色", "Text color")
             button.target = self
             button.action = #selector(textColorTapped(_:))
             button.translatesAutoresizingMaskIntoConstraints = false

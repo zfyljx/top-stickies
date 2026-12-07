@@ -6,12 +6,12 @@ final class SettingsWindowController: NSWindowController {
 
     init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 460, height: 640),
+            contentRect: NSRect(x: 0, y: 0, width: 460, height: 680),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
-        window.title = "TopStickies 设置"
+        window.title = L("TopStickies 设置", "TopStickies Settings")
         window.isReleasedWhenClosed = false
         window.level = .modalPanel
         window.contentViewController = contentController
@@ -22,6 +22,11 @@ final class SettingsWindowController: NSWindowController {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+
+    func languageDidChange() {
+        window?.title = L("TopStickies 设置", "TopStickies Settings")
+        contentController.rebuildForLanguageChange()
+    }
 }
 
 private enum HotKeySlot: CaseIterable {
@@ -31,9 +36,9 @@ private enum HotKeySlot: CaseIterable {
 
     var title: String {
         switch self {
-        case .newNote: return "新建便签"
-        case .toggleAll: return "显示/隐藏"
-        case .search: return "搜索便签"
+        case .newNote: return L("新建便签", "New Note")
+        case .toggleAll: return L("显示/隐藏", "Show/Hide")
+        case .search: return L("搜索便签", "Search Notes")
         }
     }
 
@@ -63,6 +68,7 @@ private enum HotKeySlot: CaseIterable {
 }
 
 final class SettingsViewController: NSViewController {
+    private var languagePopup: NSPopUpButton!
     private var colorPopup: NSPopUpButton!
     private var modePopup: NSPopUpButton!
     private var fontPopup: NSPopUpButton!
@@ -84,7 +90,25 @@ final class SettingsViewController: NSViewController {
     }
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 640))
+        view = buildView()
+    }
+
+    func rebuildForLanguageChange() {
+        newNoteRecorder?.cancelRecording()
+        toggleRecorder?.cancelRecording()
+        searchRecorder?.cancelRecording()
+        let window = view.window
+        view = buildView()
+        view.layoutSubtreeIfNeeded()
+        if let window {
+            window.contentViewController = self
+            window.contentView = view
+            window.layoutIfNeeded()
+        }
+    }
+
+    private func buildView() -> NSView {
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 680))
 
         let stack = NSStackView()
         stack.orientation = .vertical
@@ -92,15 +116,30 @@ final class SettingsViewController: NSViewController {
         stack.spacing = 9
         stack.translatesAutoresizingMaskIntoConstraints = false
 
+        // General
+        stack.addArrangedSubview(sectionLabel(L("通用", "General")))
+        languagePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+        languagePopup.addItems(withTitles: AppLanguage.allCases.map { $0.displayName })
+        languagePopup.selectItem(at: AppLanguage.allCases.firstIndex(of: AppLanguageManager.current) ?? 0)
+        languagePopup.target = self
+        languagePopup.action = #selector(languageChanged)
+        languagePopup.widthAnchor.constraint(equalToConstant: 210).isActive = true
+        let languageRow = NSStackView(views: [rowLabel(L("语言", "Language")), languagePopup])
+        languageRow.orientation = .horizontal
+        languageRow.spacing = 14
+        languageRow.alignment = .centerY
+        stack.addArrangedSubview(languageRow)
+
         // New note section
-        stack.addArrangedSubview(sectionLabel("新建便签"))
+        stack.setCustomSpacing(20, after: languageRow)
+        stack.addArrangedSubview(sectionLabel(L("新建便签", "New Note")))
         stack.addArrangedSubview(noteGrid())
 
         // Behavior
         stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-        stack.addArrangedSubview(sectionLabel("行为"))
+        stack.addArrangedSubview(sectionLabel(L("行为", "Behavior")))
         launchCheckbox = NSButton(
-            checkboxWithTitle: "登录时自动启动",
+            checkboxWithTitle: L("登录时自动启动", "Launch at login"),
             target: self,
             action: #selector(toggleLaunchAtLogin(_:))
         )
@@ -112,7 +151,7 @@ final class SettingsViewController: NSViewController {
         stack.addArrangedSubview(launchHint)
 
         let noteHint = wrappingLabel(
-            "「浮于全屏」会让便签出现在所有桌面，并覆盖其他 App 的全屏空间；可在每张便签顶部单独切换。",
+            L("「浮于全屏」会让便签出现在所有桌面，并覆盖其他 App 的全屏空间；可在每张便签顶部单独切换。", "“Above Full Screen” shows a note on every desktop and over full-screen apps. You can change it per note from the note header."),
             font: NSFont.systemFont(ofSize: 11),
             color: .secondaryLabelColor
         )
@@ -121,25 +160,25 @@ final class SettingsViewController: NSViewController {
 
         // Shortcuts
         stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-        stack.addArrangedSubview(sectionLabel("全局快捷键"))
+        stack.addArrangedSubview(sectionLabel(L("全局快捷键", "Global Shortcuts")))
 
         newNoteRecorder = makeRecorder(for: .newNote)
         toggleRecorder = makeRecorder(for: .toggleAll)
         searchRecorder = makeRecorder(for: .search)
 
-        stack.addArrangedSubview(recorderRow("新建便签", recorder: newNoteRecorder))
-        stack.addArrangedSubview(recorderRow("显示/隐藏", recorder: toggleRecorder))
-        stack.addArrangedSubview(recorderRow("搜索便签", recorder: searchRecorder))
+        stack.addArrangedSubview(recorderRow(L("新建便签", "New Note"), recorder: newNoteRecorder))
+        stack.addArrangedSubview(recorderRow(L("显示/隐藏", "Show/Hide"), recorder: toggleRecorder))
+        stack.addArrangedSubview(recorderRow(L("搜索便签", "Search Notes"), recorder: searchRecorder))
 
         let shortcutHint = wrappingLabel(
-            "点击快捷键后按下新的组合（需包含 ⌃ / ⌥ / ⌘），Esc 取消。文字格式仍为 ⌘B / ⌘I / ⌘U。",
+            L("点击快捷键后按下新的组合（需包含 ⌃ / ⌥ / ⌘），Esc 取消。文字格式仍为 ⌘B / ⌘I / ⌘U。", "Click a shortcut, then press a new combination (must include ⌃, ⌥, or ⌘). Press Esc to cancel. Text formatting remains ⌘B / ⌘I / ⌘U."),
             font: NSFont.systemFont(ofSize: 11),
             color: .secondaryLabelColor
         )
         shortcutHint.widthAnchor.constraint(equalToConstant: 400).isActive = true
         stack.addArrangedSubview(shortcutHint)
 
-        let resetButton = NSButton(title: "恢复默认快捷键", target: self, action: #selector(resetHotKeys))
+        let resetButton = NSButton(title: L("恢复默认快捷键", "Restore Default Shortcuts"), target: self, action: #selector(resetHotKeys))
         resetButton.isBordered = false
         resetButton.font = NSFont.systemFont(ofSize: 11)
         resetButton.contentTintColor = .linkColor
@@ -147,13 +186,13 @@ final class SettingsViewController: NSViewController {
 
         // Data
         stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-        stack.addArrangedSubview(sectionLabel("数据"))
+        stack.addArrangedSubview(sectionLabel(L("数据", "Data")))
         let dataRow = NSStackView()
         dataRow.orientation = .horizontal
         dataRow.spacing = 8
-        let dataLabel = secondaryLabel("便签保存在本地的 Application Support 中")
+        let dataLabel = secondaryLabel(L("便签保存在本地的 Application Support 中", "Notes are stored locally in Application Support"))
         dataRow.addArrangedSubview(dataLabel)
-        let openButton = NSButton(title: "在 Finder 中显示", target: self, action: #selector(openDataFolder))
+        let openButton = NSButton(title: L("在 Finder 中显示", "Show in Finder"), target: self, action: #selector(openDataFolder))
         openButton.controlSize = .small
         openButton.bezelStyle = .rounded
         dataRow.addArrangedSubview(openButton)
@@ -163,7 +202,7 @@ final class SettingsViewController: NSViewController {
         stack.setCustomSpacing(22, after: stack.arrangedSubviews.last!)
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
         let footer = wrappingLabel(
-            "TopStickies \(version)   ·   本地保存，不上传任何数据",
+            L("TopStickies \(version)   ·   本地保存，不上传任何数据", "TopStickies \(version)   ·   Stored locally. No data is uploaded."),
             font: NSFont.systemFont(ofSize: 10.5),
             color: .tertiaryLabelColor
         )
@@ -176,8 +215,8 @@ final class SettingsViewController: NSViewController {
             stack.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -24)
         ])
 
-        view = root
         refreshLaunchState()
+        return root
     }
 
     private func noteGrid() -> NSGridView {
@@ -242,11 +281,11 @@ final class SettingsViewController: NSViewController {
         opacityRow.alignment = .centerY
 
         let grid = NSGridView(views: [
-            [rowLabel("默认颜色"), colorPopup],
-            [rowLabel("默认层级"), modePopup],
-            [rowLabel("默认字体"), fontPopup],
-            [rowLabel("字号"), fontRow],
-            [rowLabel("不透明度"), opacityRow]
+            [rowLabel(L("默认颜色", "Default Color")), colorPopup],
+            [rowLabel(L("默认层级", "Default Level")), modePopup],
+            [rowLabel(L("默认字体", "Default Font")), fontPopup],
+            [rowLabel(L("字号", "Font Size")), fontRow],
+            [rowLabel(L("不透明度", "Opacity")), opacityRow]
         ])
         grid.rowSpacing = 12
         grid.columnSpacing = 14
@@ -268,7 +307,7 @@ final class SettingsViewController: NSViewController {
         let field = NSTextField(labelWithString: text)
         field.font = NSFont.systemFont(ofSize: 12)
         field.alignment = .right
-        field.widthAnchor.constraint(equalToConstant: 76).isActive = true
+        field.widthAnchor.constraint(equalToConstant: 96).isActive = true
         return field
     }
 
@@ -296,6 +335,12 @@ final class SettingsViewController: NSViewController {
     }
 
     // MARK: - Actions
+
+    @objc private func languageChanged() {
+        let index = languagePopup.indexOfSelectedItem
+        guard index >= 0, index < AppLanguage.allCases.count else { return }
+        AppLanguageManager.current = AppLanguage.allCases[index]
+    }
 
     @objc private func defaultColorChanged() {
         let index = colorPopup.indexOfSelectedItem
@@ -344,13 +389,13 @@ final class SettingsViewController: NSViewController {
         } catch {
             sender.state = enable ? .off : .on
             let alert = NSAlert()
-            alert.messageText = enable ? "无法开启开机自启" : "无法关闭开机自启"
+            alert.messageText = enable ? L("无法开启开机自启", "Couldn’t Enable Launch at Login") : L("无法关闭开机自启", "Couldn’t Disable Launch at Login")
             alert.informativeText = """
             \(error.localizedDescription)
 
-            提示：把 TopStickies 移到「应用程序」文件夹后再试一次。
+            \(L("提示：把 TopStickies 移到「应用程序」文件夹后再试一次。", "Tip: move TopStickies into the Applications folder and try again."))
             """
-            alert.addButton(withTitle: "好")
+            alert.addButton(withTitle: L("好", "OK"))
             alert.runModal()
         }
         refreshLaunchState()
@@ -384,12 +429,12 @@ final class SettingsViewController: NSViewController {
     private func commitHotKey(_ hotKey: HotKey, for slot: HotKeySlot) {
         for other in HotKeySlot.allCases where other != slot {
             guard !hotKey.conflicts(with: other.hotKey) else {
-                showAlert("快捷键重复", "这个组合已经用于「\(other.title)」，请换一个。")
+                showAlert(L("快捷键重复", "Duplicate Shortcut"), L("这个组合已经用于「\(other.title)」，请换一个。", "This combination is already used for “\(other.title)”. Choose another one."))
                 return
             }
         }
         guard hotKey.hasActivationModifier else {
-            showAlert("需要修饰键", "全局快捷键至少需要包含 ⌃、⌥ 或 ⌘。")
+            showAlert(L("需要修饰键", "Modifier Required"), L("全局快捷键至少需要包含 ⌃、⌥ 或 ⌘。", "Global shortcuts must include ⌃, ⌥, or ⌘."))
             return
         }
 
@@ -407,7 +452,7 @@ final class SettingsViewController: NSViewController {
             slot.setHotKey(previous)
             app.applyHotKeys()
             recorder(for: slot).hotKey = previous
-            showAlert("无法注册这个快捷键", "它可能已被系统或其他 App 占用，请换一个组合。")
+            showAlert(L("无法注册这个快捷键", "Couldn’t Register Shortcut"), L("它可能已被系统或其他 App 占用，请换一个组合。", "It may be used by macOS or another app. Choose a different combination."))
         }
     }
 
@@ -429,7 +474,7 @@ final class SettingsViewController: NSViewController {
             for (index, slot) in HotKeySlot.allCases.enumerated() {
                 recorder(for: slot).hotKey = previous[index]
             }
-            showAlert("无法恢复默认快捷键", "默认组合可能已被系统或其他 App 占用。")
+            showAlert(L("无法恢复默认快捷键", "Couldn’t Restore Default Shortcuts"), L("默认组合可能已被系统或其他 App 占用。", "The default combinations may be used by macOS or another app."))
         }
     }
 
@@ -437,7 +482,7 @@ final class SettingsViewController: NSViewController {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
-        alert.addButton(withTitle: "好")
+        alert.addButton(withTitle: L("好", "OK"))
         if let window = view.window {
             alert.beginSheetModal(for: window, completionHandler: nil)
         } else {
@@ -454,7 +499,7 @@ final class SettingsViewController: NSViewController {
         case .requiresApproval:
             launchCheckbox.state = .on
             launchHint.isHidden = false
-            launchHint.stringValue = "已在系统设置中登记，请在「登录项」里允许 TopStickies。"
+            launchHint.stringValue = L("已在系统设置中登记，请在「登录项」里允许 TopStickies。", "TopStickies is registered in System Settings. Allow it under Login Items.")
         default:
             launchCheckbox.state = .off
             launchHint.isHidden = true

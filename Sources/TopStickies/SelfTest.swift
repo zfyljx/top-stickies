@@ -13,6 +13,7 @@ enum SelfTest {
         testDrawingUndoRedo()
         testTodoReorder()
         testTodoClearCompleted()
+        testRuntimeLocalization()
 
         guard failures.isEmpty else {
             for failure in failures {
@@ -139,6 +140,53 @@ enum SelfTest {
         check(items.map(\.text) == ["甲", "乙", "丙"], "moving the last row up should restore order")
         todo.moveItem(at: 1, to: 1)
         check(items.map(\.text) == ["甲", "乙", "丙"], "moving a row onto itself should be a no-op")
+    }
+
+    private static func testRuntimeLocalization() {
+        let previous = AppLanguageManager.current
+        defer { AppLanguageManager.current = previous }
+
+        AppLanguageManager.current = .english
+        check(L("中文", "English") == "English", "English localization should be active")
+        check(NoteColor.yellow.displayName == "Butter", "color names should be localized")
+        check(NoteKind.text.displayName == "Note", "note kinds should be localized")
+        check(AppDate.noteTimestamp(Date()).contains("Today"), "dates should use English")
+        let note = Note.makeNew(
+            frame: CGRect(x: 0, y: 0, width: 300, height: 280),
+            color: .yellow,
+            floatMode: .normal,
+            opacity: 1
+        )
+        check(note.displayTitle == "Untitled", "empty note title should be localized")
+
+        let content = NoteContentView(frame: NSRect(x: 0, y: 0, width: 300, height: 280))
+        content.configure(note: note)
+        content.refreshLocalization()
+        check(labels(in: content).contains("Write something…"), "note placeholder should refresh to English")
+
+        let settings = SettingsViewController()
+        _ = settings.view
+        settings.rebuildForLanguageChange()
+        let englishLabels = labels(in: settings.view)
+        check(englishLabels.contains("General"), "settings should rebuild in English")
+        check(englishLabels.contains("Language"), "language row should be localized")
+
+        AppLanguageManager.current = .chinese
+        content.refreshLocalization()
+        check(labels(in: content).contains("写点什么…"), "note placeholder should switch back to Chinese")
+        settings.rebuildForLanguageChange()
+        check(labels(in: settings.view).contains("通用"), "settings should rebuild in Chinese")
+    }
+
+    private static func labels(in view: NSView) -> [String] {
+        var result: [String] = []
+        for subview in view.subviews {
+            if let field = subview as? NSTextField {
+                result.append(field.stringValue)
+            }
+            result += labels(in: subview)
+        }
+        return result
     }
 
     private static func testTodoClearCompleted() {

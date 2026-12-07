@@ -102,14 +102,15 @@ final class HoverIconButton: NSButton {
 final class NoteHeaderView: NSView {
     weak var delegate: NoteHeaderViewDelegate?
 
-    private let closeButton = HoverIconButton(symbol: "xmark", tooltip: "关闭便签", pointSize: 9.5)
-    private let lockButton = HoverIconButton(symbol: "lock.fill", tooltip: "已锁定，点击解锁", pointSize: 10)
-    private let modeButton = HoverIconButton(symbol: "pin.fill", tooltip: "窗口层级")
-    private let colorButton = HoverIconButton(image: AppImages.swatch(.yellow), tooltip: "便签颜色")
-    private let formatButton = HoverIconButton(symbol: "textformat", tooltip: "文字格式", pointSize: 11)
-    private let moreButton = HoverIconButton(symbol: "ellipsis", tooltip: "更多", pointSize: 12)
+    private let closeButton = HoverIconButton(symbol: "xmark", tooltip: L("关闭便签", "Close note"), pointSize: 9.5)
+    private let lockButton = HoverIconButton(symbol: "lock.fill", tooltip: L("已锁定，点击解锁", "Locked — click to unlock"), pointSize: 10)
+    private let modeButton = HoverIconButton(symbol: "pin.fill", tooltip: L("窗口层级", "Window level"))
+    private let colorButton = HoverIconButton(image: AppImages.swatch(.yellow), tooltip: L("便签颜色", "Note color"))
+    private let formatButton = HoverIconButton(symbol: "textformat", tooltip: L("文字格式", "Text formatting"), pointSize: 11)
+    private let moreButton = HoverIconButton(symbol: "ellipsis", tooltip: L("更多", "More"), pointSize: 12)
 
     private var noteColor: NoteColor = .yellow
+    private var floatMode: FloatMode = .normal
     private var highlighted = false
     private(set) var isLocked = false
     private var formatHidden = false
@@ -133,12 +134,12 @@ final class NoteHeaderView: NSView {
         setupButton(formatButton, action: #selector(formatTapped))
         setupButton(moreButton, action: #selector(moreTapped))
 
-        closeButton.setAccessibilityLabel("关闭便签")
-        lockButton.setAccessibilityLabel("解锁便签")
-        modeButton.setAccessibilityLabel("窗口层级")
-        colorButton.setAccessibilityLabel("便签颜色")
-        formatButton.setAccessibilityLabel("文字格式")
-        moreButton.setAccessibilityLabel("更多操作")
+        closeButton.setAccessibilityLabel(L("关闭便签", "Close note"))
+        lockButton.setAccessibilityLabel(L("解锁便签", "Unlock note"))
+        modeButton.setAccessibilityLabel(L("窗口层级", "Window level"))
+        colorButton.setAccessibilityLabel(L("便签颜色", "Note color"))
+        formatButton.setAccessibilityLabel(L("文字格式", "Text formatting"))
+        moreButton.setAccessibilityLabel(L("更多操作", "More actions"))
 
         addSubview(closeButton)
         addSubview(lockButton)
@@ -196,6 +197,7 @@ final class NoteHeaderView: NSView {
 
     func apply(noteColor: NoteColor, floatMode: FloatMode) {
         self.noteColor = noteColor
+        self.floatMode = floatMode
         let tint = noteColor.text
         [lockButton, modeButton, colorButton, formatButton, moreButton].forEach {
             $0.contentTintColor = tint
@@ -203,14 +205,29 @@ final class NoteHeaderView: NSView {
         closeButton.contentTintColor = tint.withAlphaComponent(0.75)
 
         colorButton.image = AppImages.swatch(noteColor.background, diameter: 13, withWhiteRing: true)
-        colorButton.setTooltip("便签颜色：\(noteColor.displayName)")
+        colorButton.setTooltip("\(L("便签颜色", "Note color")): \(noteColor.displayName)")
 
         if let image = floatMode.makeSymbolImage(pointSize: 11.5) {
             modeButton.image = image
         }
-        modeButton.setTooltip("窗口层级：\(floatMode.title)\n\(floatMode.detail)")
+        modeButton.setTooltip("\(L("窗口层级", "Window level")): \(floatMode.title)\n\(floatMode.detail)")
 
         needsDisplay = true
+    }
+
+    func refreshLocalization() {
+        hideTooltip()
+        closeButton.setTooltip(L("关闭便签", "Close note"))
+        closeButton.setAccessibilityLabel(L("关闭便签", "Close note"))
+        lockButton.setTooltip(isLocked ? L("已锁定，点击解锁", "Locked — click to unlock") : L("锁定便签", "Lock note"))
+        lockButton.setAccessibilityLabel(L("解锁便签", "Unlock note"))
+        modeButton.setAccessibilityLabel(L("窗口层级", "Window level"))
+        colorButton.setAccessibilityLabel(L("便签颜色", "Note color"))
+        formatButton.setTooltip(L("文字格式", "Text formatting"))
+        formatButton.setAccessibilityLabel(L("文字格式", "Text formatting"))
+        moreButton.setTooltip(L("更多", "More"))
+        moreButton.setAccessibilityLabel(L("更多操作", "More actions"))
+        apply(noteColor: noteColor, floatMode: floatMode)
     }
 
     func setControlsHighlighted(_ highlighted: Bool) {
@@ -229,6 +246,7 @@ final class NoteHeaderView: NSView {
         hideTooltip()
         isLocked = locked
         lockButton.isHidden = !locked
+        lockButton.setTooltip(locked ? L("已锁定，点击解锁", "Locked — click to unlock") : L("锁定便签", "Lock note"))
         lockButton.alphaValue = highlighted ? 1.0 : 0.85
         formatButton.isEnabled = !locked && !formatHidden
         formatButton.alphaValue = formatHidden ? 0 : (locked ? 0.28 : (highlighted ? 1.0 : 0.55))

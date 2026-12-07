@@ -4,7 +4,7 @@ enum WelcomeNote {
     static func make() -> Note {
         let color = NoteColor.yellow
         var frame = WindowGeometry.newNoteFrame(existingCount: 0)
-        frame.size = CGSize(width: 320, height: 376)
+        frame.size = CGSize(width: 320, height: AppLanguageManager.isEnglish ? 440 : 376)
 
         var note = Note.makeNew(
             frame: frame,
@@ -29,7 +29,7 @@ enum WelcomeNote {
         let content = NSMutableAttributedString()
 
         content.append(NSAttributedString(
-            string: "👋 欢迎使用 TopStickies\n",
+            string: L("👋 欢迎使用 TopStickies\n", "👋 Welcome to TopStickies\n"),
             attributes: [
                 .font: titleFont,
                 .foregroundColor: textColor,
@@ -38,7 +38,7 @@ enum WelcomeNote {
         ))
 
         content.append(NSAttributedString(
-            string: "可以悬浮在全屏应用之上的桌面便签。\n\n",
+            string: L("可以悬浮在全屏应用之上的桌面便签。\n\n", "A desktop sticky-note app that floats above full-screen apps.\n\n"),
             attributes: [
                 .font: bodyFont,
                 .foregroundColor: textColor.withAlphaComponent(0.85),
@@ -46,7 +46,7 @@ enum WelcomeNote {
             ]
         ))
 
-        let tips = """
+        let tips = L("""
         • 拖动顶部空白处移动便签
         • 拖动右下角改变大小
         • 双击顶部折叠 / 展开
@@ -55,7 +55,16 @@ enum WelcomeNote {
         • 同一张便签可切换文字 / 待办 / 画板
         • 所有内容都会自动保存
 
-        """
+        """, """
+        • Drag the empty header to move the note
+        • Drag the bottom-right corner to resize
+        • Double-click the header to collapse / expand
+        • Header buttons switch color, level, and text formatting
+        • The ⋯ menu can lock the note
+        • One note, three modes: text / to-do / drawing
+        • Everything is saved automatically
+
+        """)
         content.append(NSAttributedString(
             string: tips,
             attributes: [
@@ -65,7 +74,7 @@ enum WelcomeNote {
             ]
         ))
 
-        let shortcuts = "⌃⌥N  新建便签\n⌃⌥H  显示 / 隐藏全部便签\n⌃⌥S  搜索便签（可在设置中修改）"
+        let shortcuts = L("⌃⌥N  新建便签\n⌃⌥H  显示 / 隐藏全部便签\n⌃⌥S  搜索便签（可在设置中修改）", "⌃⌥N  New note\n⌃⌥H  Show / hide all notes\n⌃⌥S  Search notes (editable in Settings)")
         content.append(NSAttributedString(
             string: shortcuts,
             attributes: [

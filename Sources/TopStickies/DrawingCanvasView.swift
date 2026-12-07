@@ -5,7 +5,7 @@ import AppKit
 final class DrawingCanvasView: NSView {
     private let brushWidths: [CGFloat] = [2.5, 6, 12]
     private let toolbar = DrawingToolbar()
-    private let emptyHint = CanvasHintLabel(labelWithString: "按住拖动即可绘画")
+    private let emptyHint = CanvasHintLabel(labelWithString: L("按住拖动即可绘画", "Drag to draw"))
 
     private var strokes: [DrawingStroke] = []
     private var redoStrokes: [DrawingStroke] = []
@@ -104,6 +104,11 @@ final class DrawingCanvasView: NSView {
         updateEmptyHint()
         window?.invalidateCursorRects(for: self)
         needsDisplay = true
+    }
+
+    func refreshLocalization() {
+        emptyHint.stringValue = L("按住拖动即可绘画", "Drag to draw")
+        toolbar.refreshLocalization()
     }
 
     func focusCanvas() {
@@ -286,10 +291,10 @@ final class DrawingCanvasView: NSView {
     func clearCanvas() {
         guard !isLocked, !strokes.isEmpty else { return }
         let alert = NSAlert()
-        alert.messageText = "清空画板？"
-        alert.informativeText = "当前画板上的笔迹将被清除，清除后仍可继续绘制。"
-        alert.addButton(withTitle: "清空")
-        alert.addButton(withTitle: "取消")
+        alert.messageText = L("清空画板？", "Clear Drawing?")
+        alert.informativeText = L("当前画板上的笔迹将被清除，清除后仍可继续绘制。", "All strokes will be removed. You can keep drawing afterwards.")
+        alert.addButton(withTitle: L("清空", "Clear"))
+        alert.addButton(withTitle: L("取消", "Cancel"))
         if alert.runModal() == .alertFirstButtonReturn {
             strokes.removeAll()
             redoStrokes.removeAll()
@@ -309,6 +314,7 @@ final class DrawingCanvasView: NSView {
 
 final class DrawingToolbar: NSView {
     private var sizeButtons: [BrushSizeButton] = []
+    private var brushWidths: [CGFloat] = []
     private let colorButton = NSButton()
     private let eraserButton = DrawingModeButton()
     private let undoButton = NSButton()
@@ -358,10 +364,11 @@ final class DrawingToolbar: NSView {
     }
 
     private func build(brushWidths: [CGFloat], selected: CGFloat) {
+        self.brushWidths = brushWidths
         for width in brushWidths {
             let button = BrushSizeButton(dotDiameter: width)
             button.isSelected = abs(width - selected) < 0.01
-            button.toolTip = "\(Int(width)) pt 画笔"
+            button.toolTip = L("\(Int(width)) pt 画笔", "\(Int(width)) pt brush")
             button.target = self
             button.action = #selector(brushTapped(_:))
             button.translatesAutoresizingMaskIntoConstraints = false
@@ -390,7 +397,7 @@ final class DrawingToolbar: NSView {
         colorButton.layer?.borderColor = NSColor.black.withAlphaComponent(0.10).cgColor
 
         let eraserConfig = NSImage.SymbolConfiguration(pointSize: 11, weight: .medium)
-        eraserButton.image = NSImage(systemSymbolName: "eraser", accessibilityDescription: "橡皮擦")?
+        eraserButton.image = NSImage(systemSymbolName: "eraser", accessibilityDescription: L("橡皮擦", "Eraser"))?
             .withSymbolConfiguration(eraserConfig)
         eraserButton.imagePosition = .imageOnly
         eraserButton.imageScaling = .scaleProportionallyDown
@@ -398,14 +405,14 @@ final class DrawingToolbar: NSView {
         eraserButton.setButtonType(.toggle)
         eraserButton.refusesFirstResponder = true
         eraserButton.contentTintColor = .secondaryLabelColor
-        eraserButton.toolTip = "橡皮擦"
+        eraserButton.toolTip = L("橡皮擦", "Eraser")
         eraserButton.target = self
         eraserButton.action = #selector(eraserTapped)
         eraserButton.translatesAutoresizingMaskIntoConstraints = false
 
-        configureIcon(undoButton, symbol: "arrow.uturn.backward", tooltip: "撤销上一笔 ⌘Z", action: #selector(undoTapped))
-        configureIcon(redoButton, symbol: "arrow.uturn.forward", tooltip: "重做 ⌘⇧Z", action: #selector(redoTapped))
-        configureIcon(clearButton, symbol: "trash", tooltip: "清空画板", action: #selector(clearTapped))
+        configureIcon(undoButton, symbol: "arrow.uturn.backward", tooltip: L("撤销上一笔 ⌘Z", "Undo ⌘Z"), action: #selector(undoTapped))
+        configureIcon(redoButton, symbol: "arrow.uturn.forward", tooltip: L("重做 ⌘⇧Z", "Redo ⌘⇧Z"), action: #selector(redoTapped))
+        configureIcon(clearButton, symbol: "trash", tooltip: L("清空画板", "Clear Drawing"), action: #selector(clearTapped))
 
         for button in [colorButton, eraserButton] {
             button.translatesAutoresizingMaskIntoConstraints = false
@@ -454,11 +461,11 @@ final class DrawingToolbar: NSView {
         self.isErasing = isErasing
         let color = selectedInk.color(theme: themeColor)
         let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
-        colorButton.image = NSImage(systemSymbolName: "paintpalette.fill", accessibilityDescription: "画笔颜色")?
+        colorButton.image = NSImage(systemSymbolName: "paintpalette.fill", accessibilityDescription: L("画笔颜色", "Brush color"))?
             .withSymbolConfiguration(config)
         colorButton.image?.isTemplate = true
         colorButton.contentTintColor = color
-        colorButton.toolTip = "画笔颜色：\(selectedInk.displayName)"
+        colorButton.toolTip = "\(L("画笔颜色", "Brush color")): \(selectedInk.displayName)"
         eraserButton.state = isErasing ? .on : .off
         eraserButton.needsDisplay = true
     }
@@ -503,6 +510,19 @@ final class DrawingToolbar: NSView {
     func setLocked(_ locked: Bool) {
         isLocked = locked
         applyEnabledState()
+    }
+
+    func refreshLocalization() {
+        for (index, button) in sizeButtons.enumerated() where index < brushWidths.count {
+            button.toolTip = L("\(Int(brushWidths[index])) pt 画笔", "\(Int(brushWidths[index])) pt brush")
+            button.setAccessibilityLabel(L("\(Int(brushWidths[index])) pt 画笔", "\(Int(brushWidths[index])) pt brush"))
+        }
+        eraserButton.toolTip = L("橡皮擦", "Eraser")
+        undoButton.toolTip = L("撤销上一笔 ⌘Z", "Undo ⌘Z")
+        redoButton.toolTip = L("重做 ⌘⇧Z", "Redo ⌘⇧Z")
+        clearButton.toolTip = L("清空画板", "Clear Drawing")
+        colorButton.toolTip = "\(L("画笔颜色", "Brush color")): \(selectedInk.displayName)"
+        updateTheme(themeColor: themeColor, selectedInk: selectedInk, isErasing: isErasing)
     }
 
     @objc private func brushTapped(_ sender: BrushSizeButton) {
@@ -576,7 +596,7 @@ final class BrushSizeButton: NSButton {
         bezelStyle = .regularSquare
         setButtonType(.momentaryChange)
         refusesFirstResponder = true
-        setAccessibilityLabel("\(Int(dotDiameter)) pt 画笔")
+        setAccessibilityLabel(L("\(Int(dotDiameter)) pt 画笔", "\(Int(dotDiameter)) pt brush"))
     }
 
     required init?(coder: NSCoder) {

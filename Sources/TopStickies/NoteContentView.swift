@@ -10,13 +10,14 @@ final class NoteContentView: NSView {
     let textView = NoteTextView()
 
     private let footerLabel = NSTextField(labelWithString: "")
-    private let placeholderLabel = NSTextField(labelWithString: "写点什么…")
+    private let placeholderLabel = NSTextField(labelWithString: L("写点什么…", "Write something…"))
     private let gripView = ResizeGripView()
     private var hoverArea: NSTrackingArea?
     private var theme: NoteColor = .yellow
     private(set) var isLocked = false
     private var isCollapsed = false
     private var tooltipBubble: TooltipBubbleView?
+    private var lastModifiedAt = Date()
     private(set) var kind: NoteKind = .text
     private var todoView: TodoEditorView?
     private var drawingView: DrawingCanvasView?
@@ -272,7 +273,19 @@ final class NoteContentView: NSView {
     }
 
     func updateFooter(_ date: Date) {
+        lastModifiedAt = date
         footerLabel.stringValue = AppDate.noteTimestamp(date)
+    }
+
+    func refreshLocalization() {
+        hideTooltip()
+        placeholderLabel.stringValue = L("写点什么…", "Write something…")
+        header.refreshLocalization()
+        modeSwitcher.refreshLocalization()
+        todoView?.refreshLocalization()
+        drawingView?.refreshLocalization()
+        updatePlaceholder()
+        updateFooter(lastModifiedAt)
     }
 
     func updatePlaceholderFont(_ font: NSFont) {
@@ -285,7 +298,7 @@ final class NoteContentView: NSView {
             return
         }
         if textView.string.isEmpty {
-            placeholderLabel.stringValue = isLocked ? "已锁定 · 点击锁图标解锁" : "写点什么…"
+            placeholderLabel.stringValue = isLocked ? L("已锁定 · 点击锁图标解锁", "Locked · click the lock to unlock") : L("写点什么…", "Write something…")
             placeholderLabel.isHidden = false
         } else {
             placeholderLabel.isHidden = true

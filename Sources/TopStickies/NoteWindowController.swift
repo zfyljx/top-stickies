@@ -99,7 +99,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
 
     private func configureWindow(initialFrame: CGRect) {
         panel.delegate = self
-        panel.title = "便签"
+        panel.title = L("便签", "Note")
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         if #available(macOS 11.0, *) {
@@ -386,6 +386,13 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         captureContent(updateTimestamp: false)
     }
 
+    func languageDidChange() {
+        closePopovers()
+        contentView.refreshLocalization()
+        contentView.updateFooter(note.modifiedAt)
+        panel.title = note.displayTitle
+    }
+
     private func switchMode(to mode: NoteKind) {
         guard mode != note.kind else { return }
         if note.kind == .text {
@@ -615,7 +622,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         }
 
         menu.addItem(.separator())
-        let hint = NSMenuItem(title: "浮于全屏会出现在所有桌面", action: nil, keyEquivalent: "")
+        let hint = NSMenuItem(title: L("浮于全屏会出现在所有桌面", "Above Full Screen appears on every desktop"), action: nil, keyEquivalent: "")
         hint.isEnabled = false
         menu.addItem(hint)
 
@@ -633,25 +640,25 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         let menu = NSMenu()
         menu.autoenablesItems = false
 
-        let collapseTitle = note.isCollapsed ? "展开便签" : "折叠便签"
+        let collapseTitle = note.isCollapsed ? L("展开便签", "Expand Note") : L("折叠便签", "Collapse Note")
         let collapseItem = NSMenuItem(title: collapseTitle, action: #selector(toggleCollapseFromMenu), keyEquivalent: "")
         collapseItem.target = self
         menu.addItem(collapseItem)
 
         let lockItem = NSMenuItem(
-            title: note.locked ? "解锁便签" : "锁定便签",
+            title: note.locked ? L("解锁便签", "Unlock Note") : L("锁定便签", "Lock Note"),
             action: #selector(toggleLockFromMenu),
             keyEquivalent: ""
         )
         lockItem.target = self
         lockItem.image = NSImage(
             systemSymbolName: note.locked ? "lock.open" : "lock",
-            accessibilityDescription: note.locked ? "解锁" : "锁定"
+            accessibilityDescription: note.locked ? L("解锁", "Unlock") : L("锁定", "Lock")
         )
-        lockItem.toolTip = note.locked ? "允许移动、缩放和编辑" : "防止误移动、误编辑和误删除"
+        lockItem.toolTip = note.locked ? L("允许移动、缩放和编辑", "Allow moving, resizing, and editing") : L("防止误移动、误编辑和误删除", "Prevent accidental moving, editing, and deletion")
         menu.addItem(lockItem)
 
-        let opacityItem = NSMenuItem(title: "不透明度", action: nil, keyEquivalent: "")
+        let opacityItem = NSMenuItem(title: L("不透明度", "Opacity"), action: nil, keyEquivalent: "")
         let opacityMenu = NSMenu()
         for value in [1.0, 0.9, 0.8, 0.7, 0.6] {
             let item = NSMenuItem(
@@ -670,20 +677,20 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         if note.kind == .text {
             menu.addItem(.separator())
 
-            let exportItem = NSMenuItem(title: "导出…", action: #selector(exportFromMenu), keyEquivalent: "")
+            let exportItem = NSMenuItem(title: L("导出…", "Export…"), action: #selector(exportFromMenu), keyEquivalent: "")
             exportItem.target = self
             menu.addItem(exportItem)
 
-            let copyItem = NSMenuItem(title: "复制全文", action: #selector(copyTextFromMenu), keyEquivalent: "")
+            let copyItem = NSMenuItem(title: L("复制全文", "Copy All Text"), action: #selector(copyTextFromMenu), keyEquivalent: "")
             copyItem.target = self
             menu.addItem(copyItem)
 
-            let printItem = NSMenuItem(title: "打印…", action: #selector(printFromMenu), keyEquivalent: "")
+            let printItem = NSMenuItem(title: L("打印…", "Print…"), action: #selector(printFromMenu), keyEquivalent: "")
             printItem.target = self
             menu.addItem(printItem)
 
             if !note.isCollapsed && !note.locked {
-                let fontsItem = NSMenuItem(title: "字体面板…", action: #selector(showFontsFromMenu), keyEquivalent: "")
+                let fontsItem = NSMenuItem(title: L("字体面板…", "Font Panel…"), action: #selector(showFontsFromMenu), keyEquivalent: "")
                 fontsItem.target = self
                 menu.addItem(fontsItem)
             }
@@ -691,30 +698,30 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
             menu.addItem(.separator())
             let doneCount = note.completedTodoCount
             let clearCompletedItem = NSMenuItem(
-                title: "清除已完成待办",
+                title: L("清除已完成待办", "Clear Completed To-dos"),
                 action: #selector(clearCompletedTodosFromMenu),
                 keyEquivalent: ""
             )
             clearCompletedItem.target = self
             clearCompletedItem.isEnabled = !note.locked && doneCount > 0
-            clearCompletedItem.toolTip = doneCount > 0 ? "移除 \(doneCount) 项已完成的待办" : "还没有已完成的待办"
+            clearCompletedItem.toolTip = doneCount > 0 ? L("移除 \(doneCount) 项已完成的待办", "Remove \(doneCount) completed to-dos") : L("还没有已完成的待办", "No completed to-dos yet")
             menu.addItem(clearCompletedItem)
 
-            let copyListItem = NSMenuItem(title: "复制清单", action: #selector(copyTodoListFromMenu), keyEquivalent: "")
+            let copyListItem = NSMenuItem(title: L("复制清单", "Copy Checklist"), action: #selector(copyTodoListFromMenu), keyEquivalent: "")
             copyListItem.target = self
             menu.addItem(copyListItem)
         } else if note.kind == .drawing {
             menu.addItem(.separator())
-            let clearDrawingItem = NSMenuItem(title: "清空画板…", action: #selector(clearDrawingFromMenu), keyEquivalent: "")
+            let clearDrawingItem = NSMenuItem(title: L("清空画板…", "Clear Drawing…"), action: #selector(clearDrawingFromMenu), keyEquivalent: "")
             clearDrawingItem.target = self
             clearDrawingItem.isEnabled = !note.locked && note.drawingStrokeCount > 0
-            clearDrawingItem.toolTip = "清除画板上的全部笔迹"
+            clearDrawingItem.toolTip = L("清除画板上的全部笔迹", "Remove all strokes from the drawing")
             menu.addItem(clearDrawingItem)
         }
 
         menu.addItem(.separator())
 
-        let newRoot = NSMenuItem(title: "新建", action: nil, keyEquivalent: "")
+        let newRoot = NSMenuItem(title: L("新建", "New"), action: nil, keyEquivalent: "")
         let newMenu = NSMenu()
         for kind in NoteKind.allCases {
             let item = NSMenuItem(title: kind.displayName, action: #selector(newKindFromMenu(_:)), keyEquivalent: "")
@@ -726,10 +733,10 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         newRoot.submenu = newMenu
         menu.addItem(newRoot)
 
-        let deleteItem = NSMenuItem(title: "删除便签…", action: #selector(deleteFromMenu), keyEquivalent: "")
+        let deleteItem = NSMenuItem(title: L("删除便签…", "Delete Note…"), action: #selector(deleteFromMenu), keyEquivalent: "")
         deleteItem.target = self
         deleteItem.isEnabled = !note.locked
-        deleteItem.toolTip = note.locked ? "请先解锁便签" : nil
+        deleteItem.toolTip = note.locked ? L("请先解锁便签", "Unlock the note first") : nil
         menu.addItem(deleteItem)
 
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.bounds.minY - 4), in: view)

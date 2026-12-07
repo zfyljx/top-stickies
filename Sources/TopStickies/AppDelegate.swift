@@ -323,6 +323,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         \(Preferences.searchHotKey.displayString)  搜索便签
 
         点击便签顶部 📌 可切换「浮于全屏」。
+
+        今天吃到了好好吃的老友粉～
         """
         alert.addButton(withTitle: "好")
         NSApp.activate(ignoringOtherApps: true)

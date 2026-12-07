@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build DMG / ZIP
+        run: ./make_dmg.sh
+
+      - name: Generate checksums
+        run: shasum -a 256 dist/TopStickies-* > dist/checksums.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          append_body: |
+            > This build is ad-hoc signed and not notarized by Apple.
+            > If macOS blocks it, right-click the app and choose Open,
+            > or run `xattr -dr com.apple.quarantine /Applications/TopStickies.app`.
+          files: |
+            dist/TopStickies-*.zip
+            dist/TopStickies-*.dmg
+            dist/checksums.txt

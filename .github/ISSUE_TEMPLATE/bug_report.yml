@@ -1,0 +1,98 @@
+name: Bug report
+description: Report a reproducible problem with TopStickies.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please remove personal note content from screenshots and logs before posting.
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "e.g. macOS 14.1 (23B74)"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: TopStickies version
+      placeholder: "e.g. 1.3.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Note mode
+      options:
+        - Text
+        - Todo
+        - Drawing
+        - Multiple / not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: float_mode
+    attributes:
+      label: Window level
+      options:
+        - Normal
+        - On top
+        - Above full screen
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recording
+      description: Optional, but very helpful for UI bugs. Remove private content.
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or crash report
+      description: Optional. Console.app → filter by TopStickies. Remove private content.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+    validations:
+      required: false

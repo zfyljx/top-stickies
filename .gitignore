@@ -1,0 +1,13 @@
+.build/
+.cache/
+dist/
+.DS_Store
+*.xcodeproj
+Assets/AppIcon.iconset/
+.swiftpm/
+*.xcworkspace
+*.dSYM/
+*.dmg
+*.zip
+.vscode/
+xcuserdata/

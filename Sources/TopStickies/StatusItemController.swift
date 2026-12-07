@@ -42,16 +42,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         newItem.target = self
         menu.addItem(newItem)
 
-        let newTodoItem = NSMenuItem(title: L("新建待办", "New To-do"), action: #selector(newTodoNote), keyEquivalent: "")
-        newTodoItem.target = self
-        newTodoItem.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: NoteKind.todo.displayName)
-        menu.addItem(newTodoItem)
-
-        let newDrawingItem = NSMenuItem(title: L("新建画板", "New Drawing"), action: #selector(newDrawingNote), keyEquivalent: "")
-        newDrawingItem.target = self
-        newDrawingItem.image = NSImage(systemSymbolName: "scribble", accessibilityDescription: NoteKind.drawing.displayName)
-        menu.addItem(newDrawingItem)
-
         let toggleItem = NSMenuItem(
             title: app.allNotesHidden ? L("显示全部便签", "Show All Notes") : L("隐藏全部便签", "Hide All Notes"),
             action: #selector(toggleAllNotes),
@@ -171,14 +161,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     @objc private func newNote() {
         appDelegate?.newNote(nil)
-    }
-
-    @objc private func newTodoNote() {
-        appDelegate?.newTodoNote(nil)
-    }
-
-    @objc private func newDrawingNote() {
-        appDelegate?.newDrawingNote(nil)
     }
 
     @objc private func toggleAllNotes() {

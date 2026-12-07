@@ -5,7 +5,7 @@
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9-orange)
 [English](README.en.md)
 
-**v1.4.0** · 一款为 macOS 打造的桌面便签：像系统便签一样好用，并且可以**选择悬浮在其他 App 的全屏空间之上**。看全屏视频、上网课、演示、写代码时，便签都能留在最上面。
+**v1.1.0** · 一款为 macOS 打造的桌面便签：像系统便签一样好用，并且可以**选择悬浮在其他 App 的全屏空间之上**。看全屏视频、上网课、演示、写代码时，便签都能留在最上面。
 
 ![TopStickies 预览](docs/preview.png)
 
@@ -140,7 +140,7 @@ debug 构建还带一个无界面的自检，用来检查旧数据兼容、画�
 生成拖拽安装用的 DMG：
 
 ```bash
-./make_dmg.sh           # dist/TopStickies-1.4.0.dmg（环境不允许磁盘映像时自动生成 zip）
+./make_dmg.sh           # dist/TopStickies-1.1.0.dmg（环境不允许磁盘映像时自动生成 zip）
 ```
 
 建议把 `TopStickies.app` 拖到「应用程序」文件夹后再使用（登录时自动启动也更可靠）。

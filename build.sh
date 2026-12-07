@@ -35,7 +35,7 @@ if [[ ! -x "$BIN" ]]; then
     exit 1
 fi
 
-echo "==> Assembling $APP_BUNDLE…"
+echo "==> Assembling ${APP_BUNDLE}…"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
